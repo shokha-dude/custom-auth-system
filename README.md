@@ -8,6 +8,16 @@
 - Сессионная аутентификация
 - Мягкое удаление аккаунтов
 
+## Схема прав доступа
+- **Role** — роль пользователя (admin, manager, user)
+- **BusinessElement** — ресурс (users, products, orders)
+- **AccessRoleRule** — правила доступа роли к ресурсу:
+  - read_permission — читать свои объекты
+  - read_all_permission — читать все объекты
+  - create_permission
+  - update_permission / update_all_permission
+  - delete_permission / delete_all_permission
+
 ## Технологии
 - Python 3.11+
 - FastAPI
