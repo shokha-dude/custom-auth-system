@@ -12,18 +12,31 @@ def get_db():
         db.close()
 
 
-def get_current_user(request: Request):
+def get_current_user(request: Request, db: Session = Depends(get_db)):
     user = request.state.user
     if not user:
-        raise HTTPException(status_code=401, detail="Not authenticated")
-    return user
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="Not authenticated",
+            headers={"WWW-Authenticate": "Bearer"},
+        )
+    db_user = db.query(User).filter(User.id == user.id).first()
+    if not db_user or not db_user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User account is disabled"
+        )
+
+    return db_user
 
 
-def get_admin_user(request: Request, db: Session = Depends(get_db)):
-    user = get_current_user(request)
-    if user.email != "admin@example.com":
-        raise HTTPException(status_code=403, detail="Admin required")
-    return user
+def get_admin_user(current_user: User = Depends(get_current_user)):
+    if current_user.email != "admin@example.com":
+        raise HTTPException(
+            status_code=status.HTTP_403_FORBIDDEN,
+            detail="Admin access required"
+        )
+    return current_user
 
 
 def check_permission(user: User, element_name: str, permission_type: str, obj_owner_id: int = None):

@@ -4,10 +4,11 @@ from datetime import datetime, timedelta
 from fastapi import Depends, HTTPExeption, status
 from app.database import SessionLocal
 from app.models import User
+from app.config import settings
 
-SECRET_REY = "your-secret-key"
-ALGORITHM = "HS256"
-ACCESS_TOKEN_EXPIRE_MINUTES = 30
+SECRET_REY = settings.SECRET_KEY
+ALGORITHM = settings.ALGORITHM
+ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESSS_TOKEN_EXPIRE_MINUTES
 
 pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
 
