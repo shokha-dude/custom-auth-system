@@ -1,43 +1,72 @@
-# Custom Authentication System
+echo "# Custom Auth System
 
-Собственная система аутентификации и авторизации с нуля.
-
-## Архитектура
-- RBAC (Role-Based Access Control)
-- Собственная система прав доступа
-- Сессионная аутентификация
-- Мягкое удаление аккаунтов
-
-## Схема прав доступа
-- **Role** — роль пользователя (admin, manager, user)
-- **BusinessElement** — ресурс (users, products, orders)
-- **AccessRoleRule** — правила доступа роли к ресурсу:
-  - read_permission — читать свои объекты
-  - read_all_permission — читать все объекты
-  - create_permission
-  - update_permission / update_all_permission
-  - delete_permission / delete_all_permission
+## Описание
+Система аутентификации и авторизации на FastAPI с JWT токенами и ролевой моделью доступа.
 
 ## Технологии
-- Python 3.11+
 - FastAPI
-- PostgreSQL
 - SQLAlchemy
+- SQLite/PostgreSQL
+- JWT (python-jose)
+- SHA256 для паролей (для тестирования)
 
-## Установка
-```bash
+## Установка и запуск
+
+\`\`\`bash
+# Клонирование репозитория
+git clone https://github.com/ваш-username/custom-auth-system.git
+cd custom-auth-system
+
 # Создание виртуального окружения
 python -m venv venv
 source venv/bin/activate  # Linux/Mac
 # или
-venv\Scripts\activate  # Windows
+venv\\Scripts\\activate  # Windows
 
 # Установка зависимостей
 pip install -r requirements.txt
 
-# Настройка переменных окружения
-cp .env.example .env
-# Отредактируйте .env файл
+# Инициализация базы данных
+python init_db.py
 
-# Запуск приложения
-uvicorn app.main:app --reload
+# Запуск сервера
+python run.py
+\`\`\`
+
+## Тестовые учетные записи
+
+| Роль | Email | Пароль |
+|------|-------|--------|
+| Admin | admin@example.com | admin123 |
+| Manager | manager@example.com | manager123 |
+| User | user@example.com | user123 |
+| Inactive | inactive@example.com | inactive123 |
+
+## API Эндпоинты
+
+### Аутентификация
+- \`POST /auth/register\` - регистрация
+- \`POST /auth/login\` - вход (JWT)
+- \`POST /auth/logout\` - выход
+
+### Пользователи
+- \`GET /users/me\` - свой профиль
+- \`PUT /users/me\` - обновление профиля
+- \`DELETE /users/me\` - удаление аккаунта
+- \`GET /users/\` - все пользователи (admin only)
+
+## Права доступа
+
+- **Admin**: полный доступ ко всем ресурсам
+- **Manager**: чтение всех пользователей, обновление только себя
+- **User**: только свои данные
+- **Guest**: только чтение товаров
+
+## Документация API
+
+После запуска сервера: http://localhost:8000/docs
+
+## Лицензия
+
+MIT
+" > README.md
