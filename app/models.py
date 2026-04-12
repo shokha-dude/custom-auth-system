@@ -1,36 +1,33 @@
-from app.database import Base
 from sqlalchemy import Column, Integer, String, Boolean, DateTime, ForeignKey
-from database import datetime
-
+from sqlalchemy.sql import func
+from app.database import Base
 
 class User(Base):
-    __tableName__ = "users"
+    __tablename__ = "users"
     id = Column(Integer, primary_key=True, index=True)
-    email = Column(String, unique=True, index=True)
-    first_name = Column(String)
-    last_name = Column(String)
+    email = Column(String, unique=True, index=True, nullable=False)
+    first_name = Column(String, nullable=False)
+    last_name = Column(String, nullable=False)
     middle_name = Column(String, nullable=True)
-    hashed_password = Column(String)
-    is_active = Column(DateTime, default=datetime.utcnow)
-
+    hashed_password = Column(String, nullable=False)
+    is_active = Column(Boolean, default=True, nullable=False)
+    created_at = Column(DateTime, server_default=func.now(), nullable=False)
 
 class Role(Base):
     __tablename__ = "roles"
     id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True)
-
+    name = Column(String, unique=True, nullable=False)
 
 class BusinessElement(Base):
     __tablename__ = "business_elements"
     id = Column(Integer, primary_key=True)
-    name = Column(String, unique=True)
-
+    name = Column(String, unique=True, nullable=False)
 
 class AccessRoleRule(Base):
     __tablename__ = "access_role_rules"
     id = Column(Integer, primary_key=True)
-    role_id = Column(Integer, ForeignKey("roles.id"))
-    element_id = Column(Integer, ForeignKey("business_elements.id"))
+    role_id = Column(Integer, ForeignKey("roles.id"), nullable=False)
+    element_id = Column(Integer, ForeignKey("business_elements.id"), nullable=False)
     read_permission = Column(Boolean, default=False)
     read_all_permission = Column(Boolean, default=False)
     create_permission = Column(Boolean, default=False)

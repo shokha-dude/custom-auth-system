@@ -35,7 +35,7 @@ def register(user: UserCreate, db: Session = Depends(get_db)):
         last_name=user.last_name,
         middle_name=user.middle_name,
         hashed_password=hashed,
-        is_active=true
+        is_active=True
     )
     db.add(new_user)
     db.commit()
@@ -63,7 +63,7 @@ def login(login_data: LoginRequest, db: Session = Depends(get_db)):
     return {"access_token": token, "token_type": "bearer"}
 
 
-@router.post("/logout", status.HTTP_204_NO_CONTENT)
+@router.post("/logout", status_code=status.HTTP_204_NO_CONTENT)
 def logout(current_user: User = Depends(get_current_user)):
     return None
 

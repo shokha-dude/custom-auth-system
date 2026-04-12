@@ -1,8 +1,7 @@
-from fastapi import Depends, Request, HTTPException, status
+from fastapi import Request, HTTPException, status, Depends
 from sqlalchemy.orm import Session
 from app.database import SessionLocal
-from app.models import User, AccessRoleRule, BusinessElement
-
+from app.models import AccessRoleRule, BusinessElement, User
 
 def get_db():
     db = SessionLocal()
@@ -11,15 +10,24 @@ def get_db():
     finally:
         db.close()
 
-
 def get_current_user(request: Request, db: Session = Depends(get_db)):
     user = request.state.user
+
+    print(f"DEBUG: user in request.state = {user}")  # Для отладки
+
     if not user:
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
             detail="Not authenticated",
             headers={"WWW-Authenticate": "Bearer"},
         )
+
+    if not user.is_active:
+        raise HTTPException(
+            status_code=status.HTTP_401_UNAUTHORIZED,
+            detail="User account is disabled"
+        )
+
     db_user = db.query(User).filter(User.id == user.id).first()
     if not db_user or not db_user.is_active:
         raise HTTPException(
@@ -29,15 +37,18 @@ def get_current_user(request: Request, db: Session = Depends(get_db)):
 
     return db_user
 
-
 def get_admin_user(current_user: User = Depends(get_current_user)):
-    if current_user.email != "admin@example.com":
+    """
+    Проверка, что пользователь - администратор
+    """
+    admin_emails = ["admin@example.com"]
+
+    if current_user.email not in admin_emails:
         raise HTTPException(
             status_code=status.HTTP_403_FORBIDDEN,
             detail="Admin access required"
         )
     return current_user
-
 
 def check_permission(user: User, element_name: str, permission_type: str, obj_owner_id: int = None):
     db = SessionLocal()
